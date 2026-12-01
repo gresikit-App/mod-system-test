@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin & Dashboard — MOD Integrated Digital System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+  <script src="/js/config.js"></script>
+  <script src="/js/gas-bridge.js"></script>
+</head>
+<body>
+
+  <button type="button" class="theme-toggle-btn no-print" id="btnThemeToggle" title="Ganti Tema Gelap / Terang">
+    <span id="themeIcon">☼</span><span id="themeText">Terang</span>
+  </button>
+
+  <div id="globalLoader">
+    <div class="text-center p-4 rounded-4 bg-dark bg-opacity-75">
+      <div class="spinner-border text-light mb-2" role="status"></div>
+      <div class="fw-bold" id="loaderText">Memproses data...</div>
+    </div>
+  </div>
+
+  <header class="top-app-navbar sticky-top no-print">
+    <div class="app-nav-inner">
+      <div class="app-nav-top-row">
+        <div class="app-nav-meta">
+          <span class="badge bg-dark rounded-pill px-2 py-1 fw-bold">🛡 ADMIN PANEL</span>
+          <span class="badge bg-success rounded-pill px-2 py-1 fw-bold" id="adminActiveUserBadge">User: -</span>
+          <span class="small text-muted d-none d-xl-inline fw-bold" id="adminLiveClock"></span>
+        </div>
+        <div class="app-nav-actions">
+          <a class="btn btn-outline-primary btn-sm fw-bold rounded-pill px-2 px-md-3" id="btnSwitchWorkspace" href="/?page=workspace">📋 Workspace</a>
+          <button class="btn btn-outline-danger btn-sm fw-bold rounded-pill px-2 px-md-3" id="btnAdminLogout">Keluar</button>
+        </div>
+      </div>
+      <div class="app-nav-menu-wrap">
+        <ul class="nav nav-pills main-module-tabs" id="adminModuleTabs" role="tablist">
+          <li class="nav-item"><button class="nav-link active" id="admTabBtn-dashboard" data-bs-toggle="pill" data-bs-target="#admPane-dashboard" type="button">📊 Dashboard</button></li>
+          <li class="nav-item"><a class="nav-link" id="admLink-followup" href="/followup">🔧 Follow-Up</a></li>
+          <li class="nav-item"><button class="nav-link" id="admTabBtn-reports" data-bs-toggle="pill" data-bs-target="#admPane-reports" type="button">📋 Reports</button></li>
+          <li class="nav-item"><button class="nav-link" id="admTabBtn-pic" data-bs-toggle="pill" data-bs-target="#admPane-pic" type="button">📧 Setting PIC</button></li>
+          <li class="nav-item"><button class="nav-link" id="admTabBtn-users" data-bs-toggle="pill" data-bs-target="#admPane-users" type="button">👤 Setting User</button></li>
+          <li class="nav-item"><button class="nav-link" id="admTabBtn-schedule" data-bs-toggle="pill" data-bs-target="#admPane-schedule" type="button">📅 Schedule MOD</button></li>
+          <li class="nav-item"><button class="nav-link" id="admTabBtn-modules" data-bs-toggle="pill" data-bs-target="#admPane-modules" type="button">🧩 Modul</button></li>
+          <li class="nav-item"><button class="nav-link" id="admTabBtn-log" data-bs-toggle="pill" data-bs-target="#admPane-log" type="button">🧾 Log</button></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main class="container-fluid py-4 px-md-4" style="max-width:1400px">
+    <div class="tab-content" id="adminModuleContent">
+
+      <!-- PANE 1: DASHBOARD -->
+      <div class="tab-pane fade show active" id="admPane-dashboard" role="tabpanel">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+          <div>
+            <h4 class="fw-black mb-0">Dashboard Ringkasan Operasional MOD</h4>
+            <p class="text-muted small mb-0">Monitoring inspeksi area, kamar, laporan harian, dan tindak lanjut temuan (Not OK).</p>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm fw-bold" id="btnRefreshAdmin">↻ Refresh</button>
+          </div>
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-lg-3"><div class="kpi-card"><div class="kpi-label">Total Laporan Masuk</div><div class="kpi-value text-primary mt-1" id="kpiTotalReports">0</div><div class="small text-muted mt-1">Area, Room & Summary</div></div></div>
+          <div class="col-6 col-lg-3"><div class="kpi-card"><div class="kpi-label">Temuan Open (Not OK)</div><div class="kpi-value text-danger mt-1" id="kpiOpenTickets">0</div><div class="small text-muted mt-1">Menunggu tindak lanjut PIC</div></div></div>
+          <div class="col-6 col-lg-3"><div class="kpi-card"><div class="kpi-label">Temuan Resolved</div><div class="kpi-value text-success mt-1" id="kpiResolvedTickets">0</div><div class="small text-muted mt-1">Sudah diperbaiki & ditutup</div></div></div>
+          <div class="col-6 col-lg-3"><div class="kpi-card"><div class="kpi-label">Occupancy Terakhir</div><div class="kpi-value text-info mt-1" id="kpiLastOccupancy">-</div><div class="small text-muted mt-1" id="kpiLastInHouse">In-House: -</div></div></div>
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-lg-5"><div class="card border-0 shadow-sm h-100"><div class="card-header fw-bold bg-transparent d-flex justify-content-between align-items-center"><span>Beban Temuan per Departemen PIC</span><a href="/followup" class="small fw-bold text-decoration-none">Detail →</a></div><div class="card-body" id="dashPicBreakdown"></div></div></div>
+          <div class="col-lg-7"><div class="card border-0 shadow-sm h-100"><div class="card-header fw-bold bg-transparent">Riwayat Submit Laporan Terbaru</div><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0 small"><thead class="table-light"><tr><th>Waktu</th><th>Tanggal & Shift</th><th>MOD</th><th>Modul</th><th class="text-center">OK</th><th class="text-center">Not OK</th></tr></thead><tbody id="dashRecentLogsBody"><tr><td colspan="6" class="text-center text-muted py-3">Belum ada data submission.</td></tr></tbody></table></div></div></div></div>
+        </div>
+        <div class="card border-0 shadow-sm"><div class="card-header fw-bold bg-transparent">Highlight MOD Summary Report Terakhir</div><div class="card-body" id="dashLatestGuestSummary"><div class="text-muted small">Belum ada data MOD Summary Report.</div></div></div>
+      </div>
+
+      <!-- PANE 2: REPORTS -->
+      <div class="tab-pane fade" id="admPane-reports" role="tabpanel">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <h5 class="fw-black mb-0">📋 Reports Center</h5>
+              <p class="text-muted small mb-0 mt-1">Lihat, filter, dan sort semua data operasional.</p>
+            </div>
+            <button class="btn btn-outline-success btn-sm fw-bold" id="btnPrintReports" onclick="window.print()">🖨 Print / PDF</button>
+          </div>
+          <div class="card-body">
+            <!-- Nav Tabs for Reports -->
+            <ul class="nav nav-tabs mb-3" id="reportTabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active fw-bold" data-bs-toggle="tab" data-bs-target="#rep-logs" type="button">Inspection Logs</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#rep-tickets" type="button">Defect Tickets</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#rep-summaries" type="button">MOD Summaries</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#rep-room" type="button">Room Report</button>
+              </li>
+              <li class="nav-item" role="presentation">
+                <button class="nav-link fw-bold" data-bs-toggle="tab" data-bs-target="#rep-breakfast" type="button">Mingle Breakfast</button>
+              </li>
+            </ul>
+
+            <!-- Filter Bar -->
+            <div class="row g-2 mb-3 align-items-end bg-light p-2 rounded border no-print" id="reportFilterBar">
+              <div class="col-md-3">
+                <label class="form-label small fw-bold mb-1">Search...</label>
+                <input type="text" class="form-control form-control-sm" id="reportSearch" placeholder="Cari kata kunci...">
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">Dari Tanggal</label>
+                <input type="date" class="form-control form-control-sm" id="reportStartDate">
+              </div>
+              <div class="col-md-2">
+                <label class="form-label small fw-bold mb-1">Sampai Tanggal</label>
+                <input type="date" class="form-control form-control-sm" id="reportEndDate">
+              </div>
+              <div class="col-md-3">
+                <button class="btn btn-secondary btn-sm w-100 fw-bold" id="btnResetFilters">Reset Filter</button>
+              </div>
+            </div>
+
+            <div class="tab-content" id="reportTabsContent">
+              <!-- ROOM REPORT -->
+              <div class="tab-pane fade" id="rep-room" role="tabpanel">
+                <div class="d-flex flex-wrap gap-2 align-items-end mb-3 no-print">
+                  <div><label class="form-label small fw-bold mb-1" for="roomRepMonth">Bulan</label><input type="month" class="form-control form-control-sm" id="roomRepMonth"></div>
+                  <button type="button" class="btn btn-primary btn-sm fw-bold" id="btnRoomRepLoad">Tampilkan</button>
+                  <button type="button" class="btn btn-success btn-sm fw-bold" id="btnRoomRepPdf" disabled>🖨 Cetak / Simpan PDF</button>
+                </div>
+                <div class="table-responsive" id="roomRepBox"><div class="text-muted small">Pilih bulan lalu tekan Tampilkan.</div></div>
+              </div>
+
+              <!-- MINGLE BREAKFAST REPORT -->
+              <div class="tab-pane fade" id="rep-breakfast" role="tabpanel">
+                <div class="d-flex flex-wrap gap-2 align-items-end mb-3 no-print">
+                  <div><label class="form-label small fw-bold mb-1" for="bfRepMonth">Bulan</label><input type="month" class="form-control form-control-sm" id="bfRepMonth"></div>
+                  <button type="button" class="btn btn-primary btn-sm fw-bold" id="btnBfRepLoad">Tampilkan</button>
+                  <button type="button" class="btn btn-success btn-sm fw-bold" id="btnBfRepPdf" disabled>🖨 Cetak / Simpan PDF</button>
+                </div>
+                <div class="table-responsive" id="bfRepBox"><div class="text-muted small">Pilih bulan lalu tekan Tampilkan.</div></div>
+              </div>
+
+              <!-- LOGS TABLE -->
+              <div class="tab-pane fade show active" id="rep-logs" role="tabpanel">
+                <div class="table-responsive">
+                  <table class="table table-sm table-striped table-hover align-middle text-nowrap data-table" id="tableLogs">
+                    <thead class="table-dark">
+                      <tr>
+                        <th class="sortable" data-sort="timestamp">Timestamp ↕</th>
+                        <th class="sortable" data-sort="date">Date ↕</th>
+                        <th class="sortable" data-sort="shift">Shift ↕</th>
+                        <th class="sortable" data-sort="modName">MOD Name ↕</th>
+                        <th class="sortable" data-sort="module">Module ↕</th>
+                        <th class="sortable text-center" data-sort="okCount">OK ↕</th>
+                        <th class="sortable text-center" data-sort="notOkCount">NotOK ↕</th>
+                        <th class="sortable text-center" data-sort="naCount">NA ↕</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                  <div class="small text-muted" id="infoLogs"></div>
+                  <div class="btn-group" id="pagLogs"></div>
+                </div>
+              </div>
+
+              <!-- TICKETS TABLE -->
+              <div class="tab-pane fade" id="rep-tickets" role="tabpanel">
+                <div class="table-responsive">
+                  <table class="table table-sm table-striped table-hover align-middle text-nowrap data-table" id="tableTickets">
+                    <thead class="table-dark">
+                      <tr>
+                        <th class="sortable" data-sort="ticketId">Ticket ID ↕</th>
+                        <th class="sortable" data-sort="date">Date ↕</th>
+                        <th class="sortable" data-sort="module">Module ↕</th>
+                        <th class="sortable" data-sort="location">Location ↕</th>
+                        <th class="sortable" data-sort="itemName">Item ↕</th>
+                        <th class="sortable" data-sort="picDept">PIC ↕</th>
+                        <th class="sortable" data-sort="status">Status ↕</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                  <div class="small text-muted" id="infoTickets"></div>
+                  <div class="btn-group" id="pagTickets"></div>
+                </div>
+              </div>
+
+              <!-- SUMMARIES TABLE -->
+              <div class="tab-pane fade" id="rep-summaries" role="tabpanel">
+                <div class="table-responsive">
+                  <table class="table table-sm table-striped table-hover align-middle text-nowrap data-table" id="tableSummaries">
+                    <thead class="table-dark">
+                      <tr>
+                        <th class="sortable" data-sort="date">Date ↕</th>
+                        <th class="sortable" data-sort="modName">MOD ↕</th>
+                        <th class="sortable" data-sort="inHouse">In-House ↕</th>
+                        <th class="sortable" data-sort="occupancy">Occ % ↕</th>
+                        <th class="sortable" data-sort="vipArrivals">VIP Arrivals ↕</th>
+                        <th class="sortable" data-sort="ea">EA Rooms ↕</th>
+                        <th class="sortable" data-sort="groups">Groups ↕</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                  <div class="small text-muted" id="infoSummaries"></div>
+                  <div class="btn-group" id="pagSummaries"></div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE 3: SETTING PIC -->
+      <div class="tab-pane fade" id="admPane-pic" role="tabpanel">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-transparent py-3"><h5 class="fw-black mb-0">📧 Pengaturan Assign To (PIC) & Email Notifikasi</h5><p class="text-muted small mb-0 mt-1">Atur Departemen PIC dan alamat email tujuan notifikasi saat MOD menemukan item berstatus <strong>Not OK</strong>.</p></div>
+          <div class="card-body">
+            <div class="table-responsive"><table class="table align-middle" id="picSettingsTable"><thead class="table-light"><tr><th>Departemen / PIC</th><th>Nama / Jabatan</th><th>Email Notifikasi</th><th class="text-center">Aktif</th><th class="text-end">Aksi</th></tr></thead><tbody id="picSettingsBody"></tbody></table></div>
+            <div class="d-flex flex-wrap justify-content-between gap-2 mt-3"><button type="button" class="btn btn-outline-success fw-bold" id="btnAddPicRow">+ Tambah PIC / Email</button><button type="button" class="btn btn-primary fw-bold px-4" id="btnSavePicsCloud">💾 Simpan Pengaturan PIC</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE 4: SETTING USER -->
+      <div class="tab-pane fade" id="admPane-users" role="tabpanel">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-transparent py-3"><h5 class="fw-black mb-0">👤 User & Hak Akses</h5><p class="text-muted small mb-0 mt-1">Centang tugas yang boleh diakses. User tidak dihapus, cukup diubah statusnya.</p></div>
+          <div class="card-body">
+            <div class="alert alert-warning py-2 small fw-bold" id="pendingNotice" hidden></div>
+            <div class="row g-3" id="adminUserCardsGrid"></div>
+            <div class="d-flex flex-wrap justify-content-between gap-2 mt-4 pt-3 border-top"><button type="button" class="btn btn-outline-success fw-bold" id="btnAddUserCard">+ Tambah User Baru</button><button type="button" class="btn btn-primary fw-bold px-4" id="btnSaveUsersCloud">💾 Simpan User & Akses</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="admPane-modules" role="tabpanel">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-transparent py-3"><h5 class="fw-black mb-0">🧩 Master Modul</h5><p class="text-muted small mb-0 mt-1">Link internal diawali "/" (misal /banquet). Aplikasi lain diawali "https://".</p></div>
+          <div class="card-body">
+            <div class="table-responsive"><table class="table align-middle" style="min-width:760px"><thead class="table-light"><tr><th>ID</th><th>Nama</th><th>Link</th><th>Urutan</th><th class="text-center">Aktif</th><th class="text-center">Di Login</th></tr></thead><tbody id="moduleBody"></tbody></table></div>
+            <div class="d-flex flex-wrap justify-content-between gap-2"><button type="button" class="btn btn-outline-success fw-bold" id="btnAddModule">+ Tambah Modul</button><button type="button" class="btn btn-primary fw-bold" id="btnSaveModules">💾 Simpan Modul</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-pane fade" id="admPane-log" role="tabpanel">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-transparent py-3"><h5 class="fw-black mb-0">🧾 Log Aktivitas</h5><p class="text-muted small mb-0 mt-1">Maksimal 500 baris terbaru sesuai filter.</p></div>
+          <div class="card-body">
+            <div class="row g-2 mb-3 align-items-end">
+              <div class="col-6 col-md-3"><label class="form-label small fw-bold mb-1">Dari</label><input type="date" class="form-control form-control-sm" id="logFrom"></div>
+              <div class="col-6 col-md-3"><label class="form-label small fw-bold mb-1">Sampai</label><input type="date" class="form-control form-control-sm" id="logTo"></div>
+              <div class="col-8 col-md-4"><label class="form-label small fw-bold mb-1">Nama</label><input type="text" class="form-control form-control-sm" id="logName"></div>
+              <div class="col-4 col-md-2"><button type="button" class="btn btn-primary btn-sm fw-bold w-100" id="btnLoadLog">Tampilkan</button></div>
+            </div>
+            <div class="table-responsive"><table class="table table-sm table-striped small"><thead class="table-light"><tr><th>Waktu</th><th>Pelaku</th><th>Aktivitas</th><th>Target</th><th>Keterangan</th></tr></thead><tbody id="logBody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE 5: SCHEDULE MOD (MATRIX) -->
+      <div class="tab-pane fade" id="admPane-schedule" role="tabpanel">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-transparent py-3">
+            <h5 class="fw-black mb-0">📅 Pengaturan Jadwal MOD (Matrix)</h5>
+            <p class="text-muted small mb-0 mt-1">Klik kotak tanggal untuk mengubah status: <b>Blank (OFF)</b> → <b>MOD P (Pagi)</b> → <b>MOD S (Sore)</b> → <b>AL (Cuti)</b> → <b>OFF (Merah)</b>.</p>
+          </div>
+          <div class="card-body">
+            <!-- Legend -->
+            <div class="d-flex flex-wrap gap-3 mb-4 align-items-center bg-light p-2 rounded border">
+              <span class="fw-bold text-muted small">Legend:</span>
+              <span class="badge" style="background:#8ea9db; color:#000; border:1px solid #ccc;">MOD P</span> Pagi
+              <span class="badge" style="background:#5b9bd5; color:#fff; border:1px solid #ccc;">MOD S</span> Sore
+              <span class="badge" style="background:#f8cbad; color:#000; border:1px solid #ccc;">AL</span> Cuti
+              <span class="badge" style="background:#ff0000; color:#fff; border:1px solid #ccc;">&nbsp;&nbsp;&nbsp;</span> Day Off
+            </div>
+
+            <div class="row g-2 align-items-end mb-4">
+              <div class="col-md-4">
+                <label class="form-label small fw-bold">Pilih Bulan & Tahun</label>
+                <input type="month" class="form-control" id="scheduleMonthInput">
+              </div>
+              <div class="col-md-4">
+                <button type="button" class="btn btn-outline-primary fw-bold w-100" id="btnGenerateSchedule">🔄 Generate Tabel Matrix</button>
+              </div>
+            </div>
+
+            <!-- Tabel Matrix -->
+            <div class="table-responsive border rounded" id="scheduleTableWrapper" hidden style="max-height: 600px;">
+              <table class="table table-bordered table-sm align-middle mb-0 text-center schedule-matrix" id="scheduleTable" style="font-size: 12px; white-space: nowrap;">
+                <thead id="scheduleThead" class="sticky-top"></thead>
+                <tbody id="scheduleTableBody"></tbody>
+                <tfoot id="scheduleTfoot" class="sticky-bottom bg-white"></tfoot>
+              </table>
+            </div>
+
+            <div class="d-flex justify-content-end mt-3" id="scheduleActionWrapper" hidden>
+              <button type="button" class="btn btn-success fw-bold px-4" id="btnSaveSchedule">💾 Simpan & Kirim PDF ke Semua MOD</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    const esc = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const uid = () => 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const digits = v => String(v || '').replace(/\D/g, '').slice(0, 6);
+    const isPin = v => /^\d{6}$/.test(v);
+    const genPin = () => String(Math.floor(100000 + Math.random() * 900000));
+    const isGAS = () => typeof google !== 'undefined' && google.script && google.script.run;
+
+    const loader = document.getElementById('globalLoader');
+    const loaderText = document.getElementById('loaderText');
+    const showLoader = (msg = 'Memproses data...') => { loaderText.textContent = msg; loader.classList.add('show'); };
+    const hideLoader = () => loader.classList.remove('show');
+
+    function runGAS(fnName, ...args) {
+      return new Promise((resolve, reject) => {
+        if (!isGAS()) { resolve(null); return; }
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fnName](...args);
+      });
+    }
+
+    function navigateToPage(page) {
+    const paths = { login: '/', workspace: '/?page=workspace', admin: '/admin', followup: '/followup' };
+    window.location.href = paths[page] || '/';
+  }
+
+    function compressImageFile(file, maxWidth = 220, quality = 0.82) {
+      return new Promise((resolve) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onerror = () => resolve('');
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve('');
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+            const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const THEME_KEY = 'MOD_Theme_Pref_v1';
+    const btnTheme = document.getElementById('btnThemeToggle');
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeIcon').innerHTML = theme === 'dark' ? '☾' : '☼';
+      document.getElementById('themeText').textContent = theme === 'dark' ? 'Gelap' : 'Terang';
+      try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+    btnTheme.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    function updateClock() {
+      const now = new Date();
+      const clk = document.getElementById('adminLiveClock');
+      if (clk) clk.textContent = `${HARI_ID[now.getDay()]}, ${now.getDate()} ${BULAN_ID[now.getMonth()]} ${now.getFullYear()} • ${[now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, '0')).join(':')}`;
+    }
+    updateClock(); setInterval(updateClock, 1000);
+
+    let adminState = { users: [], pics: [], dashboard: { logs: [], tickets: [], summaries: [] } };
+    let currentSession = { userId: '', userName: '', userRole: 'MOD' };
+    try {
+      const sess = JSON.parse(localStorage.getItem('MOD_Active_Session_v1'));
+      if (sess) currentSession = { userId: sess.userId || '', userName: sess.userName || '', userRole: sess.userRole || 'MOD' };
+    } catch (e) {}
+    const IS_ADMIN = currentSession.userRole === 'Admin MOD';
+
+    function getUniquePicDepartments() {
+      const depts = [];
+      adminState.pics.forEach(p => { if (p.dept && p.active !== false && !depts.includes(p.dept)) depts.push(p.dept); });
+      return depts.length ? depts : ['Housekeeping', 'Engineering', 'IT'];
+    }
+
+    document.getElementById('btnAdminLogout').addEventListener('click', () => MOD_AUTH.logout());
+
+    function renderDashboard() {
+      const { logs, tickets, summaries } = adminState.dashboard;
+      const openT = tickets.filter(t => t.status !== 'RESOLVED');
+      const resT = tickets.filter(t => t.status === 'RESOLVED');
+      document.getElementById('kpiTotalReports').textContent = logs.length;
+      document.getElementById('kpiOpenTickets').textContent = openT.length;
+      document.getElementById('kpiResolvedTickets').textContent = resT.length;
+      
+      if (summaries.length) {
+        const l = summaries[0];
+        document.getElementById('kpiLastOccupancy').textContent = l.occupancy || '-';
+        document.getElementById('kpiLastInHouse').textContent = `In-House: ${l.inHouse || '-'} (${l.date})`;
+        document.getElementById('dashLatestGuestSummary').innerHTML = `<div class="row g-2 small"><div class="col-md-3"><b>Tanggal:</b> ${esc(l.date)} (${esc(l.shift)})</div><div class="col-md-3"><b>MOD:</b> ${esc(l.modName)}</div><div class="col-md-3"><b>EA Rooms:</b> ${esc(l.ea || '-')}</div><div class="col-md-3"><b>VIP:</b> ${esc(l.vipArrivals || '-')}</div></div>`;
+      }
+      const depts = getUniquePicDepartments();
+      document.getElementById('dashPicBreakdown').innerHTML = depts.map(d => {
+        const o = openT.filter(t => t.picDept === d).length;
+        const r = resT.filter(t => t.picDept === d).length;
+        const tot = o + r; const pct = tot ? Math.round((r / tot) * 100) : 100;
+        return `<div class="mb-3"><div class="d-flex justify-content-between small fw-bold mb-1"><span>${esc(d)}</span><span><span class="text-danger">${o} Open</span> / <span class="text-success">${r} Resolved</span></span></div><div class="progress" style="height:8px;"><div class="progress-bar bg-success" style="width:${pct}%"></div></div></div>`;
+      }).join('');
+      if (logs.length) {
+        document.getElementById('dashRecentLogsBody').innerHTML = logs.slice(0, 10).map(l => `<tr><td>${esc(l.timestamp)}</td><td>${esc(l.date)}<br><span class="text-muted">${esc(l.shift)}</span></td><td class="fw-bold">${esc(l.modName)}</td><td>${esc(l.module)}</td><td class="text-center text-success fw-bold">${l.okCount}</td><td class="text-center text-danger fw-bold">${l.notOkCount}</td></tr>`).join('');
+      }
+    }
+
+    // ==========================================
+    // LAPORAN / REPORTS LOGIC
+    // ==========================================
+    let reportState = {
+      logs: { data: [], page: 1, limit: 15, sortCol: 'timestamp', sortAsc: false, filter: '' },
+      tickets: { data: [], page: 1, limit: 15, sortCol: 'date', sortAsc: false, filter: '' },
+      summaries: { data: [], page: 1, limit: 15, sortCol: 'date', sortAsc: false, filter: '' }
+    };
+
+    function renderReports() {
+      if (!adminState.dashboard) return;
+      reportState.logs.data = adminState.dashboard.logs || [];
+      reportState.tickets.data = adminState.dashboard.tickets || [];
+      reportState.summaries.data = adminState.dashboard.summaries || [];
+      updateReportTable('logs');
+      updateReportTable('tickets');
+      updateReportTable('summaries');
+    }
+
+    function updateReportTable(type) {
+      const st = reportState[type];
+      let data = st.data;
+
+      // 1. Filter Text
+      const q = document.getElementById('reportSearch').value.toLowerCase();
+      const startDate = document.getElementById('reportStartDate').value;
+      const endDate = document.getElementById('reportEndDate').value;
+
+      if (q) {
+        data = data.filter(item => Object.values(item).some(val => String(val).toLowerCase().includes(q)));
+      }
+      
+      // Filter date (mencocokkan dengan string DD/MM/YYYY pada properti 'date')
+      if (startDate || endDate) {
+        data = data.filter(item => {
+          if (!item.date) return false;
+          const parts = item.date.split('/'); // DD/MM/YYYY
+          const itemDate = new Date(parts[2], parts[1] - 1, parts[0]);
+          if (startDate && itemDate < new Date(startDate)) return false;
+          if (endDate && itemDate > new Date(endDate)) return false;
+          return true;
+        });
+      }
+
+      // 2. Sort
+      data.sort((a, b) => {
+        let valA = a[st.sortCol] || '';
+        let valB = b[st.sortCol] || '';
+        // Jika angka, sort sebagai angka
+        if (typeof valA === 'number' && typeof valB === 'number') return st.sortAsc ? valA - valB : valB - valA;
+        // String sort
+        if (valA < valB) return st.sortAsc ? -1 : 1;
+        if (valA > valB) return st.sortAsc ? 1 : -1;
+        return 0;
+      });
+
+      // 3. Pagination
+      const total = data.length;
+      const maxPage = Math.ceil(total / st.limit) || 1;
+      if (st.page > maxPage) st.page = maxPage;
+      const start = (st.page - 1) * st.limit;
+      const paginated = data.slice(start, start + st.limit);
+
+      // 4. Render HTML
+      const tbody = document.querySelector(`#table${type.charAt(0).toUpperCase() + type.slice(1)} tbody`);
+      if (paginated.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center py-3 text-muted">Tidak ada data ditemukan.</td></tr>`;
+      } else {
+        tbody.innerHTML = paginated.map(row => {
+          if (type === 'logs') {
+            return `<tr><td>${esc(row.timestamp)}</td><td>${esc(row.date)}</td><td>${esc(row.shift)}</td><td class="fw-bold">${esc(row.modName)}</td><td>${esc(row.module)}</td><td class="text-center text-success fw-bold">${row.okCount}</td><td class="text-center text-danger fw-bold">${row.notOkCount}</td><td class="text-center text-secondary">${row.naCount}</td></tr>`;
+          } else if (type === 'tickets') {
+            const badge = row.status === 'RESOLVED' ? 'bg-success' : (row.status === 'IN_PROGRESS' ? 'bg-warning text-dark' : 'bg-danger');
+            return `<tr><td class="fw-bold">${esc(row.ticketId)}</td><td>${esc(row.date)}</td><td>${esc(row.module)}</td><td>${esc(row.location)}</td><td>${esc(row.itemName)}</td><td>${esc(row.picDept)}</td><td><span class="badge ${badge}">${esc(row.status)}</span></td></tr>`;
+          } else {
+            return `<tr><td>${esc(row.date)}</td><td class="fw-bold">${esc(row.modName)}</td><td>${esc(row.inHouse)}</td><td>${esc(row.occupancy)}</td><td>${esc(row.vipArrivals)}</td><td>${esc(row.ea)}</td><td>${esc(row.groups)}</td></tr>`;
+          }
+        }).join('');
+      }
+
+      // 5. Render Pagination Info & Buttons
+      document.getElementById(`info${type.charAt(0).toUpperCase() + type.slice(1)}`).textContent = `Menampilkan ${total === 0 ? 0 : start + 1} - ${Math.min(start + st.limit, total)} dari ${total} data`;
+      
+      let pagHtml = '';
+      pagHtml += `<button class="btn btn-sm btn-outline-secondary ${st.page === 1 ? 'disabled' : ''}" onclick="changePage('${type}', -1)">Prev</button>`;
+      pagHtml += `<button class="btn btn-sm btn-outline-secondary disabled">${st.page} / ${maxPage}</button>`;
+      pagHtml += `<button class="btn btn-sm btn-outline-secondary ${st.page === maxPage ? 'disabled' : ''}" onclick="changePage('${type}', 1)">Next</button>`;
+      document.getElementById(`pag${type.charAt(0).toUpperCase() + type.slice(1)}`).innerHTML = pagHtml;
+    }
+
+    window.changePage = (type, dir) => { reportState[type].page += dir; updateReportTable(type); };
+
+    // Event Listener untuk Sorting Header
+    document.querySelectorAll('.sortable').forEach(th => {
+      th.addEventListener('click', function() {
+        const table = this.closest('table').id; // tableLogs, tableTickets, tableSummaries
+        const type = table.replace('table', '').toLowerCase();
+        const col = this.dataset.sort;
+        const st = reportState[type];
+        if (st.sortCol === col) st.sortAsc = !st.sortAsc;
+        else { st.sortCol = col; st.sortAsc = true; }
+        updateReportTable(type);
+      });
+    });
+
+    // Event Listener Filter
+    document.getElementById('reportSearch').addEventListener('input', () => { ['logs', 'tickets', 'summaries'].forEach(t => { reportState[t].page = 1; updateReportTable(t); }); });
+    document.getElementById('reportStartDate').addEventListener('change', () => { ['logs', 'tickets', 'summaries'].forEach(t => { reportState[t].page = 1; updateReportTable(t); }); });
+    document.getElementById('reportEndDate').addEventListener('change', () => { ['logs', 'tickets', 'summaries'].forEach(t => { reportState[t].page = 1; updateReportTable(t); }); });
+    document.getElementById('btnResetFilters').addEventListener('click', () => {
+      document.getElementById('reportSearch').value = '';
+      document.getElementById('reportStartDate').value = '';
+      document.getElementById('reportEndDate').value = '';
+      ['logs', 'tickets', 'summaries'].forEach(t => { reportState[t].page = 1; updateReportTable(t); });
+    });
+
+    // ==========================================
+    // ROOM REPORT (format bulanan)
+    // ==========================================
+    const ROOM_REP_CSS = `
+      .rr { width:100%; border-collapse:collapse; table-layout:fixed; font-size:12px; background:#fff; color:#000; min-width:900px; }
+      .rr th, .rr td { border:1px solid #000; padding:4px 6px; vertical-align:middle; overflow-wrap:anywhere; }
+      .rr th { background:#a4c2f4; color:#000; text-align:center; font-weight:800; }
+      .rr .rr-title th { background:#fff; border:0; border-bottom:3px solid #000; text-align:left; font-size:14px; }
+      .rr .rr-day { background:#ffff00; font-weight:800; }
+      .rr .c { text-align:center; }
+      .rr tbody { border-top:3px double #000; break-inside:avoid; }
+      .rr td { height:26px; }
+      .rr img { width:44px; height:44px; object-fit:cover; margin:1px; border:1px solid #999; }
+      .rr a { color:#0b57d0; text-decoration:underline; display:block; }
+      .rr-sum { font-size:12px; font-weight:700; margin-bottom:8px; }
+      .rr .bf-head th { background:#fff; border:0; border-bottom:3px solid #000; font-size:15px; }
+      .rr .bf-logo { width:auto; height:48px; border:0; object-fit:contain; }
+      .rr .pre { white-space:pre-line; }`;
+    document.head.insertAdjacentHTML('beforeend', `<style>${ROOM_REP_CSS}</style>`);
+
+    const viewUrl = id => `https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
+    const thumbUrl = id => `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w300`;
+
+    function buildRoomReport(month, rows) {
+      const [y, m] = month.split('-').map(Number);
+      const days = new Date(y, m, 0).getDate();
+      let body = '';
+      for (let d = 1; d <= days; d++) {
+        const iso = `${month}-${String(d).padStart(2, '0')}`;
+        const list = rows.filter(r => r.date === iso);
+        const n = Math.max(4, list.length);
+        body += '<tbody>';
+        for (let i = 0; i < n; i++) {
+          const r = list[i];
+          body += '<tr>';
+          if (i === 0) body += `<td class="rr-day" rowspan="${n}">DAY ${d}</td>`;
+          body += `<td>${i === 0 ? `${d}-${BULAN_ID[m - 1].slice(0, 3)}-${String(y).slice(2)}` : ''}</td>`;
+          if (!r) { body += '<td></td><td></td><td></td><td></td><td></td></tr>'; continue; }
+          body += `<td class="c">${esc(r.time)}</td><td class="c">${esc(r.room)}</td>
+            <td>${r.issues.length ? r.issues.map(esc).join('<br>') : 'Overall clean &amp; Completed'}</td>
+            <td>${r.photos.map(p => `<a href="${viewUrl(p.id)}" target="_blank" style="display:inline-block"><img src="${thumbUrl(p.id)}" alt="Foto" title="${esc(p.label)}"></a>`).join('')}</td>
+            <td>${r.photos.map((p, k) => `<a href="${viewUrl(p.id)}" target="_blank" title="${esc(p.label)}">Lihat foto ${k + 1}</a>`).join('')}</td></tr>`;
+        }
+        body += '</tbody>';
+      }
+      const withIssue = rows.filter(r => r.issues.length).length;
+      return `<div class="rr-sum">Total kamar diperiksa: ${rows.length} &nbsp;|&nbsp; Ada temuan: ${withIssue} &nbsp;|&nbsp; Bersih: ${rows.length - withIssue}</div>
+        <table class="rr">
+          <colgroup><col style="width:7%"><col style="width:9%"><col style="width:6%"><col style="width:9%"><col style="width:42%"><col style="width:17%"><col style="width:10%"></colgroup>
+          <thead>
+            <tr class="rr-title"><th colspan="3">MONTH</th><th colspan="4">${BULAN_ID[m - 1].toUpperCase()} ${y} — MOD ROOM INSPECTION REPORT</th></tr>
+            <tr><th colspan="2">DATE</th><th>TIME</th><th>ROOM NUMBER</th><th>COMMENTS ON ANY ISSUES</th><th>PICTURE</th><th>LINK IMAGE</th></tr>
+          </thead>${body}</table>`;
+    }
+
+    const roomRepBox = document.getElementById('roomRepBox');
+    const btnRoomRepPdf = document.getElementById('btnRoomRepPdf');
+    const roomRepMonth = document.getElementById('roomRepMonth');
+    const nowRep = new Date();
+    roomRepMonth.value = `${nowRep.getFullYear()}-${String(nowRep.getMonth() + 1).padStart(2, '0')}`;
+    roomRepMonth.addEventListener('change', () => { btnRoomRepPdf.disabled = true; roomRepBox.innerHTML = '<div class="text-muted small">Tekan Tampilkan.</div>'; });
+
+    document.getElementById('btnRoomRepLoad').addEventListener('click', async () => {
+      const month = roomRepMonth.value;
+      if (!month) return alert('Pilih bulan.');
+      btnRoomRepPdf.disabled = true;
+      showLoader('Menyusun Room Report...');
+      try {
+        const rows = await runGAS('getRoomReport', month);
+        if (!rows) throw new Error('Server tidak merespons.');
+        roomRepBox.innerHTML = buildRoomReport(month, rows);
+        btnRoomRepPdf.disabled = false;
+      } catch (e) {
+        alert('Gagal memuat Room Report: ' + e.message);
+      } finally {
+        hideLoader();
+      }
+    });
+
+    // Cetak di halaman terpisah (A4 landscape) agar link foto tetap bisa diklik di PDF
+    async function printReport(box, title) {
+      showLoader('Menyiapkan PDF...');
+      const old = document.getElementById('roomRepFrame');
+      if (old) old.remove();
+      const frame = document.createElement('iframe');
+      frame.id = 'roomRepFrame';
+      frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:1100px;height:800px;border:0';
+      document.body.appendChild(frame);
+      const doc = frame.contentDocument;
+      doc.open();
+      doc.write(`<!DOCTYPE html><html><head><title>${title}</title><style>
+        @page { size:A4 landscape; margin:8mm; }
+        body { margin:0; font-family:Arial,sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+        ${ROOM_REP_CSS} .rr { min-width:0; font-size:10px; }
+      </style></head><body>${box.innerHTML}</body></html>`);
+      doc.close();
+      // Tunggu foto selesai dimuat (maksimal 15 detik)
+      await Promise.race([
+        Promise.all([...doc.images].map(img => img.complete ? null : new Promise(done => { img.onload = img.onerror = done; }))),
+        new Promise(done => setTimeout(done, 15000))
+      ]);
+      hideLoader();
+      frame.contentWindow.focus();
+      frame.contentWindow.print();
+    }
+    btnRoomRepPdf.addEventListener('click', () => printReport(roomRepBox, `Room_Report_${roomRepMonth.value}`));
+
+    // Filter & tombol print umum tidak dipakai di tab Room Report
+    document.querySelectorAll('#reportTabs [data-bs-toggle="tab"]').forEach(b => b.addEventListener('click', () => {
+      const isRoom = ['#rep-room', '#rep-breakfast'].includes(b.dataset.bsTarget);
+      document.getElementById('reportFilterBar').hidden = isRoom;
+      document.getElementById('btnPrintReports').hidden = isRoom;
+    }));
+
+    // ==========================================
+    // MINGLE BREAKFAST REPORT
+    // ==========================================
+    function buildBreakfastReport(month, rows) {
+      const [y, m] = month.split('-').map(Number);
+      const mon = BULAN_ID[m - 1].slice(0, 3), yy = String(y).slice(2);
+      let body = '';
+      for (let d = 1; d <= new Date(y, m, 0).getDate(); d++) {
+        const iso = `${month}-${String(d).padStart(2, '0')}`;
+        const list = rows.filter(r => r.date === iso);
+        const n = Math.max(3, list.length);
+        body += '<tbody>';
+        for (let i = 0; i < n; i++) {
+          const r = list[i];
+          body += '<tr>';
+          if (i === 0) body += `<td class="rr-day c" rowspan="${n}">DAY ${d}</td>`;
+          body += `<td>${i === 0 ? `${d}-${mon}-${yy}` : ''}</td>`;
+          if (!r) { body += '<td></td><td></td><td></td><td></td><td></td></tr>'; continue; }
+          body += `<td class="c">${esc(r.time)}</td><td>${esc(r.guest)}</td><td class="pre">${esc(r.comment)}</td>
+            <td class="c">${r.photoId ? `<a href="${viewUrl(r.photoId)}" target="_blank"><img src="${thumbUrl(r.photoId)}" alt="Foto"></a>` : ''}</td>
+            <td class="c">${r.photoId ? `<a href="${viewUrl(r.photoId)}" target="_blank">Lihat foto</a>` : ''}</td></tr>`;
+        }
+        body += '</tbody>';
+      }
+      // Logo: taruh file logo.png milik hotel di folder web. Jika tidak ada, tampil teks.
+      return `<table class="rr">
+          <colgroup><col style="width:6%"><col style="width:8%"><col style="width:6%"><col style="width:14%"><col style="width:48%"><col style="width:10%"><col style="width:8%"></colgroup>
+          <thead>
+            <tr class="bf-head">
+              <th colspan="3"><img class="bf-logo" src="${location.origin}/logo.png" alt="" onerror="this.nextElementSibling.style.display='block';this.remove()"><div style="display:none">ASTON GRESIK<br><small>Hotel &amp; Conference Center</small></div></th>
+              <th colspan="4">BREAKFAST COMMENT<br>${mon}-${yy}</th>
+            </tr>
+            <tr><th colspan="2">DATE</th><th>TIME</th><th>GUEST NAME</th><th>COMMENT</th><th>PICTURE</th><th>LINK IMAGE</th></tr>
+          </thead>${body}</table>`;
+    }
+
+    const bfRepBox = document.getElementById('bfRepBox');
+    const bfRepMonth = document.getElementById('bfRepMonth');
+    const btnBfRepPdf = document.getElementById('btnBfRepPdf');
+    bfRepMonth.value = roomRepMonth.value;
+    bfRepMonth.addEventListener('change', () => { btnBfRepPdf.disabled = true; bfRepBox.innerHTML = '<div class="text-muted small">Tekan Tampilkan.</div>'; });
+    document.getElementById('btnBfRepLoad').addEventListener('click', async () => {
+      const month = bfRepMonth.value;
+      if (!month) return alert('Pilih bulan.');
+      btnBfRepPdf.disabled = true;
+      showLoader('Menyusun Breakfast Report...');
+      try {
+        const rows = await runGAS('getBreakfastReport', month);
+        if (!rows) throw new Error('Server tidak merespons.');
+        bfRepBox.innerHTML = buildBreakfastReport(month, rows);
+        btnBfRepPdf.disabled = false;
+      } catch (e) {
+        alert('Gagal memuat Breakfast Report: ' + e.message);
+      } finally {
+        hideLoader();
+      }
+    });
+    btnBfRepPdf.addEventListener('click', () => printReport(bfRepBox, `Breakfast_Comment_${bfRepMonth.value}`));
+
+    // ==========================================
+    // SCHEDULE MOD LOGIC
+    // ==========================================
+    let scheduleUsers = [];
+    let scheduleMatrix = {}; 
+    let currentDaysInMonth = 30;
+    let schedYear = 2026, schedMonth = 9;
+
+    async function fetchScheduleUsers() {
+      if (!isGAS()) return;
+      const users = await runGAS('getScheduleUsers');
+      if (users) scheduleUsers = users;
+    }
+
+    document.getElementById('btnGenerateSchedule').addEventListener('click', async () => {
+      const monthVal = document.getElementById('scheduleMonthInput').value;
+      if (!monthVal) return alert('Pilih bulan dan tahun terlebih dahulu.');
+      
+      showLoader('Menyiapkan tabel matrix...');
+      await fetchScheduleUsers();
+      hideLoader();
+
+      const parts = monthVal.split('-');
+      schedYear = parseInt(parts[0], 10);
+      schedMonth = parseInt(parts[1], 10);
+      currentDaysInMonth = new Date(schedYear, schedMonth, 0).getDate();
+      
+      scheduleMatrix = {};
+      scheduleUsers.forEach(u => {
+        scheduleMatrix[u.name] = {};
+        for (let d = 1; d <= currentDaysInMonth; d++) {
+          const date = new Date(schedYear, schedMonth - 1, d);
+          const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+          scheduleMatrix[u.name][d] = isWeekend ? 'OFF' : 'BLANK';
+        }
+      });
+
+      renderMatrixTable();
+    });
+
+    function renderMatrixTable() {
+      const thead = document.getElementById('scheduleThead');
+      const tbody = document.getElementById('scheduleTableBody');
+      const tfoot = document.getElementById('scheduleTfoot');
+      const dayNames = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+      let htmlThead = `<tr>
+        <th rowspan="2" class="align-middle text-center" style="background:#92d050; min-width:30px;">No</th>
+        <th rowspan="2" class="align-middle text-center px-3" style="background:#92d050; min-width:160px;">Name</th>
+        <th colspan="${currentDaysInMonth}" class="text-center" style="background:#92d050;">Date</th>
+        <th rowspan="2" class="align-middle text-center" style="background:#92d050; min-width:40px;">Tot</th>
+      </tr><tr>`;
+      
+      for (let d = 1; d <= currentDaysInMonth; d++) {
+        htmlThead += `<th class="text-center p-1" style="background:#92d050; min-width:28px;">${d}</th>`;
+      }
+      htmlThead += `</tr><tr>
+        <th colspan="2" style="background:#fff; border:none;"></th>`;
+      for (let d = 1; d <= currentDaysInMonth; d++) {
+        const date = new Date(schedYear, schedMonth - 1, d);
+        htmlThead += `<th class="text-center p-0" style="background:#c4d79b; font-size:10px; min-width:28px;">${dayNames[date.getDay()]}</th>`;
+      }
+      htmlThead += `<th style="background:#fff; border:none;"></th></tr>`;
+      thead.innerHTML = htmlThead;
+
+      let htmlTbody = '';
+      scheduleUsers.forEach((u, idx) => {
+        htmlTbody += `<tr data-user="${esc(u.name)}">
+          <td class="text-center text-muted fw-bold">${idx + 1}</td>
+          <td class="fw-bold px-3 text-truncate" style="max-width:160px;">${esc(u.name)}</td>`;
+        
+        for (let d = 1; d <= currentDaysInMonth; d++) {
+          const val = scheduleMatrix[u.name][d];
+          htmlTbody += `<td class="sched-cell p-0 text-center" data-user="${esc(u.name)}" data-day="${d}" style="cursor:pointer; height:28px; font-weight:bold; font-size:10px;">${val === 'BLANK' || val === 'OFF' ? '' : val}</td>`;
+        }
+        htmlTbody += `<td class="text-center fw-bold mod-count-${idx}">0</td></tr>`;
+      });
+      tbody.innerHTML = htmlTbody;
+      
+      updateMatrixColors();
+      updateFooter();
+
+      document.getElementById('scheduleTableWrapper').hidden = false;
+      document.getElementById('scheduleActionWrapper').hidden = false;
+
+      document.querySelectorAll('.sched-cell').forEach(cell => {
+        cell.addEventListener('click', function() {
+          const user = this.dataset.user; const day = this.dataset.day;
+          let curVal = scheduleMatrix[user][day];
+          // Cycle: BLANK -> MOD P -> MOD S -> AL -> OFF -> BLANK
+          if (curVal === 'BLANK') scheduleMatrix[user][day] = 'P';
+          else if (curVal === 'P') scheduleMatrix[user][day] = 'S';
+          else if (curVal === 'S') scheduleMatrix[user][day] = 'AL';
+          else if (curVal === 'AL') scheduleMatrix[user][day] = 'OFF';
+          else scheduleMatrix[user][day] = 'BLANK';
+          
+          this.textContent = scheduleMatrix[user][day] === 'BLANK' || scheduleMatrix[user][day] === 'OFF' ? '' : scheduleMatrix[user][day];
+          updateMatrixColors();
+          updateFooter();
+        });
+      });
+    }
+
+    function updateMatrixColors() {
+      document.querySelectorAll('.sched-cell').forEach(cell => {
+        const val = scheduleMatrix[cell.dataset.user][cell.dataset.day];
+        if (val === 'P') { cell.style.backgroundColor = '#8ea9db'; cell.style.color = '#000'; }
+        else if (val === 'S') { cell.style.backgroundColor = '#5b9bd5'; cell.style.color = '#fff'; }
+        else if (val === 'AL') { cell.style.backgroundColor = '#f8cbad'; cell.style.color = '#000'; }
+        else if (val === 'OFF') { cell.style.backgroundColor = '#ff0000'; cell.style.color = '#fff'; }
+        else { cell.style.backgroundColor = '#e6e6e6'; cell.style.color = '#000'; }
+      });
+
+      scheduleUsers.forEach((u, idx) => {
+        let count = 0;
+        for (let d = 1; d <= currentDaysInMonth; d++) {
+          if (scheduleMatrix[u.name][d] === 'P' || scheduleMatrix[u.name][d] === 'S') count++;
+        }
+        const el = document.querySelector(`.mod-count-${idx}`);
+        if (el) el.textContent = count;
+      });
+    }
+
+    function updateFooter() {
+      const tfoot = document.getElementById('scheduleTfoot');
+      let html = `<tr><td colspan="2" class="text-center fw-bold" style="background:#92d050;">TOTAL MOD</td>`;
+      for (let d = 1; d <= currentDaysInMonth; d++) {
+        let count = 0;
+        scheduleUsers.forEach(u => { if (scheduleMatrix[u.name][d] === 'P' || scheduleMatrix[u.name][d] === 'S') count++; });
+        html += `<td class="text-center text-white fw-bold" style="background:#4472c4;">${count}</td>`;
+      }
+      html += `<td style="background:#4472c4;"></td></tr>`;
+      tfoot.innerHTML = html;
+    }
+
+    document.getElementById('btnSaveSchedule').addEventListener('click', async () => {
+      if (!IS_ADMIN) return alert('Hanya Admin yang dapat menyimpan jadwal.');
+      
+      const monthVal = document.getElementById('scheduleMonthInput').value;
+      const [year, month] = monthVal.split('-');
+      const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      const monthYearStr = `${monthNames[parseInt(month)-1]} ${year}`;
+
+      const scheduleData = [];
+      let missingWeekend = false;
+
+      for (let d = 1; d <= currentDaysInMonth; d++) {
+        const dateObj = new Date(year, month - 1, d);
+        const dateISO = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const dayName = HARI_ID[dateObj.getDay()];
+        const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
+        
+        const modP = []; const modS = [];
+        scheduleUsers.forEach(u => {
+          if (scheduleMatrix[u.name][d] === 'P') modP.push(u.name);
+          if (scheduleMatrix[u.name][d] === 'S') modS.push(u.name);
+        });
+
+        if (modP.length === 0 && modS.length === 0) return alert(`⚠️ Tanggal ${d} belum ada yang bertugas sebagai MOD.`);
+        if (isWeekend && (modP.length === 0 || modS.length === 0)) missingWeekend = true;
+
+        // Mod 1 = P, Mod 2 = S. (Jika hanya ada 1 MOD, prioritas P)
+        scheduleData.push({
+          dateISO, day: dayName, type: isWeekend ? 'Weekend' : 'Weekday',
+          mod1: modP[0] || modS[0] || '', 
+          mod2: modP.length > 0 ? (modS[0] || '') : (modS[1] || ''), 
+          isHoliday: isWeekend, holidayName: ''
+        });
+      }
+
+      if (missingWeekend) {
+        if (!confirm('⚠️ Peringatan: Ada hari Sabtu/Minggu (Weekend) yang belum lengkap 2 MOD (P dan S). Tetap lanjutkan?')) return;
+      }
+
+      showLoader('Menyimpan jadwal & mengirim PDF Matrix ke semua MOD...');
+      const res = await runGAS('saveModSchedule', scheduleData, monthYearStr);
+      hideLoader();
+      
+      if (res && res.success) alert('✅ ' + res.message);
+      else alert('❌ ' + (res?.message || 'Gagal menyimpan jadwal.'));
+    });
+
+    // ==========================================
+    // SETTING PIC & USER (Unchanged)
+    // ==========================================
+    function renderPicSettings() {
+      const body = document.getElementById('picSettingsBody');
+      if (!adminState.pics || adminState.pics.length === 0) { body.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">Tidak ada data PIC.</td></tr>`; return; }
+      body.innerHTML = adminState.pics.map((p, idx) => `
+        <tr data-pic-idx="${idx}">
+          <td><input type="text" class="form-control form-control-sm pic-dept" value="${esc(p.dept)}"></td>
+          <td><input type="text" class="form-control form-control-sm pic-name" value="${esc(p.name)}"></td>
+          <td><input type="email" class="form-control form-control-sm pic-email" value="${esc(p.email)}"></td>
+          <td class="text-center"><input type="checkbox" class="form-check-input pic-active" ${p.active !== false ? 'checked' : ''}></td>
+          <td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm btn-del-pic">Hapus</button></td>
+        </tr>`).join('');
+    }
+    document.getElementById('btnAddPicRow').addEventListener('click', () => { adminState.pics.push({ id: 'pic_' + Date.now().toString(36), dept: '', name: '', email: '', active: true }); renderPicSettings(); });
+    document.getElementById('picSettingsBody').addEventListener('click', e => { if (e.target.classList.contains('btn-del-pic')) { adminState.pics.splice(+e.target.closest('tr').dataset.picIdx, 1); renderPicSettings(); } });
+    document.getElementById('btnSavePicsCloud').addEventListener('click', async () => {
+      if (!IS_ADMIN) return alert('Akses ditolak.');
+      const updated = [];
+      document.querySelectorAll('#picSettingsBody tr').forEach((tr, i) => {
+        const deptEl = tr.querySelector('.pic-dept'); if (!deptEl) return;
+        const dept = deptEl.value.trim(); const name = tr.querySelector('.pic-name').value.trim(); const email = tr.querySelector('.pic-email').value.trim(); const active = tr.querySelector('.pic-active').checked;
+        if (dept && email) updated.push({ id: adminState.pics[i]?.id, dept, name, email, active });
+      });
+      showLoader('Menyimpan PIC...'); adminState.pics = updated;
+      const res = await runGAS('savePicsToSheet', adminState.pics, false, currentSession.userId); hideLoader();
+      if (res && !res.success) return alert(res.message);
+      renderDashboard(); renderPicSettings(); alert('PIC disimpan!');
+    });
+
+    const accessList = () => (adminState.modules || []).map(m => ({ id: m.id, name: m.name })).concat({ id: 'admin', name: 'Admin' });
+    const STATUS_LIST = [['AKTIF', 'Aktif'], ['NONAKTIF', 'Nonaktif'], ['MENUNGGU', 'Menunggu persetujuan'], ['DITOLAK', 'Ditolak']];
+
+    function renderUserSettings() {
+      const grid = document.getElementById('adminUserCardsGrid');
+      const users = adminState.users || [];
+      const pending = users.filter(u => u.status === 'MENUNGGU');
+      const note = document.getElementById('pendingNotice');
+      note.hidden = !pending.length;
+      note.textContent = `${pending.length} pendaftaran menunggu: ${pending.map(u => u.name).join(', ')}. Centang akses, ubah status ke Aktif atau Ditolak, lalu Simpan.`;
+      // Yang menunggu ditampilkan paling atas
+      const order = users.map((u, idx) => ({ u, idx })).sort((a, b) => (b.u.status === 'MENUNGGU') - (a.u.status === 'MENUNGGU'));
+      grid.innerHTML = order.map(({ u, idx }) => `
+        <div class="col-lg-6" data-usr-idx="${idx}">
+          <div class="card border shadow-sm h-100 admin-user-card ${u.status === 'MENUNGGU' ? 'border-warning border-2' : ''}">
+            <div class="card-body">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                ${u.photo ? `<img src="${esc(u.photo)}" class="admin-user-avatar">` : `<div class="admin-user-avatar-placeholder">${esc((u.name || '?').charAt(0).toUpperCase())}</div>`}
+                <div class="flex-grow-1">
+                  <div class="fw-bold mb-1">${esc(u.name || 'User Baru')} ${u.blocked ? '<span class="badge bg-danger">TERBLOKIR</span>' : ''}</div>
+                  <div class="d-flex flex-wrap gap-1">
+                    <label class="btn btn-outline-primary btn-sm fw-bold mb-0">📷 Foto<input type="file" accept="image/*" class="d-none usr-photo-input"></label>
+                    ${u.photo ? '<button type="button" class="btn btn-outline-secondary btn-sm btn-clear-photo">Hapus Foto</button>' : ''}
+                    ${u.id ? '<button type="button" class="btn btn-outline-warning btn-sm btn-reset-pin">Reset PIN via Email</button>' : ''}
+                    ${u.blocked ? '<button type="button" class="btn btn-danger btn-sm btn-unblock">Buka Blokir</button>' : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="row g-2">
+                <div class="col-sm-6"><label class="form-label small fw-bold mb-1">Nama</label><input type="text" class="form-control form-control-sm usr-name" value="${esc(u.name)}"></div>
+                <div class="col-sm-6"><label class="form-label small fw-bold mb-1">Departemen</label><input type="text" class="form-control form-control-sm usr-dept" value="${esc(u.dept)}"></div>
+                <div class="col-sm-6"><label class="form-label small fw-bold mb-1">Email</label><input type="email" class="form-control form-control-sm usr-email" value="${esc(u.email)}"></div>
+                <div class="col-sm-6"><label class="form-label small fw-bold mb-1">Status</label><select class="form-select form-select-sm usr-status">${STATUS_LIST.map(([v, t]) => `<option value="${v}" ${u.status === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+                <div class="col-sm-6"><label class="form-label small fw-bold mb-1">PIN baru (opsional)</label><input type="text" class="form-control form-control-sm usr-pin" maxlength="6" inputmode="numeric" placeholder="kosong = tidak diubah" value="${esc(u.newPin || '')}"></div>
+                <div class="col-12"><div class="small fw-bold mb-1">Hak akses</div>${accessList().map(m => `<label class="form-check form-check-inline small"><input type="checkbox" class="form-check-input usr-mod" value="${esc(m.id)}" ${(u.modules || []).includes(m.id) ? 'checked' : ''}> ${esc(m.name)}</label>`).join('')}</div>
+              </div>
+            </div>
+          </div>
+        </div>`).join('') || '<div class="col-12 text-center text-muted py-4">Tidak ada data User.</div>';
+    }
+    function syncUserDraftFromDom() {
+      document.querySelectorAll('#adminUserCardsGrid [data-usr-idx]').forEach(card => {
+        const u = adminState.users[+card.dataset.usrIdx]; if (!u) return;
+        const get = c => card.querySelector(c).value.trim();
+        u.name = get('.usr-name'); u.dept = get('.usr-dept'); u.email = get('.usr-email'); u.status = get('.usr-status');
+        u.newPin = digits(get('.usr-pin'));
+        u.modules = [...card.querySelectorAll('.usr-mod:checked')].map(c => c.value);
+      });
+    }
+    // User baru: tanpa akses apa pun sampai dicentang
+    document.getElementById('btnAddUserCard').addEventListener('click', () => { syncUserDraftFromDom(); adminState.users.push({ id: '', name: '', dept: '', email: '', photo: '', modules: [], status: 'AKTIF' }); renderUserSettings(); });
+    document.getElementById('adminUserCardsGrid').addEventListener('click', async e => {
+      const card = e.target.closest('[data-usr-idx]'); if (!card) return;
+      const u = adminState.users[+card.dataset.usrIdx];
+      if (e.target.classList.contains('btn-clear-photo')) { syncUserDraftFromDom(); u.photo = ''; renderUserSettings(); return; }
+      const fn = e.target.classList.contains('btn-reset-pin') ? 'adminResetPin' : (e.target.classList.contains('btn-unblock') ? 'adminUnblock' : '');
+      if (!fn || !confirm(`${e.target.textContent.trim()} untuk ${u.name}?`)) return;
+      syncUserDraftFromDom();
+      showLoader('Memproses...');
+      try {
+        const res = await runGAS(fn, u.id);
+        if (res.success && fn === 'adminUnblock') u.blocked = false;
+        renderUserSettings();
+        alert(res.message);
+      } catch (err) { alert(err.message); } finally { hideLoader(); }
+    });
+    document.getElementById('adminUserCardsGrid').addEventListener('change', async e => {
+      if (e.target.classList.contains('usr-photo-input') && e.target.files[0]) {
+        const idx = +e.target.closest('[data-usr-idx]').dataset.usrIdx; syncUserDraftFromDom(); showLoader('Memproses foto...');
+        adminState.users[idx].photo = await compressImageFile(e.target.files[0], 220, 0.82); hideLoader(); renderUserSettings();
+      }
+    });
+    document.getElementById('btnSaveUsersCloud').addEventListener('click', async () => {
+      syncUserDraftFromDom();
+      showLoader('Menyimpan User...');
+      try {
+        const res = await runGAS('saveUsersToSheet', adminState.users);
+        if (!res.success) return alert(res.message);
+        adminState.users = res.users; renderUserSettings(); alert(res.message);
+      } catch (err) { alert(err.message); } finally { hideLoader(); }
+    });
+
+    // ===== MASTER MODUL =====
+    const BUILTIN = ['mod', 'breakfast', 'followup'];
+    function renderModules() {
+      document.getElementById('moduleBody').innerHTML = (adminState.modules || []).map((m, i) => `
+        <tr data-mi="${i}">
+          <td><input class="form-control form-control-sm m-id" value="${esc(m.id)}" ${BUILTIN.includes(m.id) ? 'readonly' : ''}></td>
+          <td><input class="form-control form-control-sm m-name" value="${esc(m.name)}"></td>
+          <td><input class="form-control form-control-sm m-link" value="${esc(m.link)}" ${m.id === 'mod' ? 'disabled placeholder="halaman operasional"' : 'placeholder="/banquet"'}></td>
+          <td style="width:80px"><input type="number" class="form-control form-control-sm m-order" value="${esc(m.order)}"></td>
+          <td class="text-center"><input type="checkbox" class="form-check-input m-active" ${m.active ? 'checked' : ''}></td>
+          <td class="text-center"><input type="checkbox" class="form-check-input m-login" ${m.showOnLogin ? 'checked' : ''}></td>
+        </tr>`).join('');
+    }
+    function syncModules() {
+      document.querySelectorAll('#moduleBody tr').forEach(tr => {
+        const m = adminState.modules[+tr.dataset.mi];
+        const get = c => tr.querySelector(c);
+        m.id = get('.m-id').value.trim().toLowerCase(); m.name = get('.m-name').value.trim(); m.link = get('.m-link').value.trim();
+        m.order = get('.m-order').value; m.active = get('.m-active').checked; m.showOnLogin = get('.m-login').checked;
+      });
+    }
+    document.getElementById('btnAddModule').addEventListener('click', () => { syncModules(); adminState.modules.push({ id: '', name: '', link: '', order: adminState.modules.length + 1, active: true, showOnLogin: true }); renderModules(); });
+    document.getElementById('btnSaveModules').addEventListener('click', async () => {
+      syncModules();
+      showLoader('Menyimpan modul...');
+      try {
+        const res = await runGAS('saveModules', adminState.modules);
+        alert(res.message);
+        if (res.success) { syncUserDraftFromDom(); renderModules(); renderUserSettings(); }
+      } catch (err) { alert(err.message); } finally { hideLoader(); }
+    });
+
+    // ===== LOG AKTIVITAS =====
+    async function loadLog() {
+      showLoader('Memuat log...');
+      try {
+        const rows = await runGAS('getActivityLog', document.getElementById('logFrom').value, document.getElementById('logTo').value, document.getElementById('logName').value.trim());
+        document.getElementById('logBody').innerHTML = rows.map(l => `<tr><td class="text-nowrap">${esc(l.time)}</td><td>${esc(l.actor)}</td><td class="fw-bold">${esc(l.activity)}</td><td>${esc(l.target)}</td><td>${esc(l.detail)}</td></tr>`).join('') || '<tr><td colspan="5" class="text-center text-muted">Tidak ada data.</td></tr>';
+      } catch (err) { alert(err.message); } finally { hideLoader(); }
+    }
+    document.getElementById('btnLoadLog').addEventListener('click', loadLog);
+
+    const today = new Date();
+    document.getElementById('scheduleMonthInput').value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
+
+    function applyRoleUI() {
+      const badge = document.getElementById('adminActiveUserBadge');
+      if (badge) {
+        if (currentSession.userName) {
+          badge.textContent = IS_ADMIN ? `Admin: ${currentSession.userName}` : `MOD: ${currentSession.userName} (View Only)`;
+          badge.className = IS_ADMIN ? 'badge bg-success rounded-pill px-2 py-1 fw-bold' : 'badge bg-warning text-dark rounded-pill px-2 py-1 fw-bold';
+        }
+      }
+      if (!IS_ADMIN) {
+        ['admTabBtn-pic', 'admTabBtn-users', 'admTabBtn-schedule', 'admTabBtn-modules', 'admTabBtn-log'].forEach(id => {
+          const el = document.getElementById(id); if (el && el.parentElement) el.parentElement.remove();
+        });
+        ['admPane-pic', 'admPane-users', 'admPane-schedule', 'admPane-modules', 'admPane-log'].forEach(id => {
+          const el = document.getElementById(id); if (el) el.remove();
+        });
+        const dashTab = document.getElementById('admTabBtn-dashboard');
+        if (dashTab) { try { new bootstrap.Tab(dashTab).show(); } catch (e) {} }
+      }
+    }
+
+    async function refreshAdminData() {
+      if (!isGAS()) { renderDashboard(); renderReports(); if (IS_ADMIN) { renderPicSettings(); renderUserSettings(); renderModules(); } return; }
+      try {
+        showLoader('Memuat data Admin...'); const data = await runGAS('getInitialAppData'); hideLoader();
+        if (!data) { alert('⚠️ Server mengembalikan data kosong.'); renderDashboard(); renderReports(); if (IS_ADMIN) { renderPicSettings(); renderUserSettings(); renderModules(); } return; }
+        if (Array.isArray(data.users)) adminState.users = data.users;
+        if (Array.isArray(data.modules)) adminState.modules = data.modules;
+        if (Array.isArray(data.pics)) adminState.pics = data.pics;
+        if (data.dashboard) adminState.dashboard = data.dashboard;
+        if (data.webAppUrl) window.SERVER_INIT.webAppUrl = data.webAppUrl;
+        
+        renderDashboard(); 
+        renderReports();
+        if (IS_ADMIN) { renderPicSettings(); renderUserSettings(); renderModules(); }
+      } catch (err) {
+        hideLoader(); console.error(err); alert('❌ GAGAL memuat data: ' + err.message);
+        renderDashboard(); renderReports(); if (IS_ADMIN) { renderPicSettings(); renderUserSettings(); renderModules(); }
+      }
+    }
+
+    document.getElementById('btnRefreshAdmin').addEventListener('click', refreshAdminData);
+    if (!MOD_AUTH.has('mod', 'admin')) { MOD_AUTH.toLogin('mod'); return; }
+    applyRoleUI();
+    refreshAdminData();
+  })();
+  </script>
+</body>
+</html>

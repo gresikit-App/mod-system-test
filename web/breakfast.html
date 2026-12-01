@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mingle Breakfast — ASTON Gresik</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+  <script src="/js/config.js"></script>
+  <script src="/js/gas-bridge.js"></script>
+</head>
+<body>
+
+  <!-- Icon Interaktif Tema Gelap & Terang di Pojok Kanan Atas -->
+  <button type="button" class="theme-toggle-btn no-print" id="btnThemeToggle" title="Ganti Tema Gelap / Terang">
+    <span id="themeIcon">☼</span>
+    <span id="themeText">Terang</span>
+  </button>
+
+  <!-- Loading Overlay -->
+  <div id="globalLoader">
+    <div class="text-center p-4 rounded-4 bg-dark bg-opacity-75">
+      <div class="spinner-border text-light mb-2" role="status"></div>
+      <div class="fw-bold" id="loaderText">Memproses data...</div>
+    </div>
+  </div>
+
+  <header class="top-app-navbar sticky-top">
+    <div class="app-nav-inner">
+      <div class="app-nav-top-row">
+        <div class="app-nav-meta"><span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold">☕ MINGLE BREAKFAST</span></div>
+        <div class="app-nav-actions"><a class="btn btn-outline-secondary btn-sm fw-bold rounded-pill px-3" href="/">← Menu</a></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container py-4" style="max-width:640px">
+    <h4 class="fw-black mb-0">ASTON Gresik Hotel &amp; Conference Center</h4>
+    <p class="text-muted small mb-3">Digital System Report — Mingle Breakfast</p>
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <form id="bfForm" class="row g-3">
+          <div class="col-12"><label class="form-label fw-bold" for="bfStaff">Nama *</label><input type="text" class="form-control" id="bfStaff" required></div>
+          <div class="col-7"><label class="form-label fw-bold" for="bfDate">Date *</label><input type="date" class="form-control" id="bfDate" required></div>
+          <div class="col-5"><label class="form-label fw-bold" for="bfTime">Jam</label><input type="time" class="form-control" id="bfTime"></div>
+          <div class="col-12"><label class="form-label fw-bold" for="bfGuest">Guest *</label><input type="text" class="form-control" id="bfGuest" required placeholder="No. kamar / nama tamu, misal: 912 / Bu Anggun"></div>
+          <div class="col-12"><label class="form-label fw-bold" for="bfComment">Komentar Tamu *</label><textarea class="form-control" id="bfComment" rows="5" required></textarea></div>
+          <div class="col-12">
+            <label class="form-label fw-bold" for="bfPhoto">Foto (Opsional)</label>
+            <input type="file" class="form-control" id="bfPhoto" accept="image/*"><div class="d-flex gap-2 mt-2 photo-src-btns"><button type="button" class="btn btn-outline-primary btn-sm fw-bold flex-fill" data-photo-src="camera">📷 Kamera</button><button type="button" class="btn btn-outline-secondary btn-sm fw-bold flex-fill" data-photo-src="gallery">🖼 Galeri</button></div>
+            <img id="bfPreview" class="img-fluid rounded mt-2" style="max-height:220px" alt="Pratinjau foto" hidden>
+          </div>
+          <div class="col-12 d-grid"><button type="submit" class="btn btn-success btn-lg fw-bold" id="bfSubmit">☁ Simpan</button></div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+    const esc = t => String(t == null ? '' : t)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+    const isGAS = () => typeof google !== 'undefined' && google.script && google.script.run;
+
+    const loader = document.getElementById('globalLoader');
+    const loaderText = document.getElementById('loaderText');
+    const showLoader = (msg = 'Memproses data...') => { loaderText.textContent = msg; loader.classList.add('show'); };
+    const hideLoader = () => loader.classList.remove('show');
+
+    function runGAS(fnName, ...args) {
+      return new Promise((resolve, reject) => {
+        if (!isGAS()) { resolve(null); return; }
+        google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fnName](...args);
+      });
+    }
+
+    function compressImageFile(file, maxWidth = 1024, quality = 0.78) {
+      return new Promise((resolve) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onerror = () => resolve('');
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => resolve('');
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+  // Pilih sumber foto: Kamera atau Galeri (memakai input file yang sama)
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-photo-src]');
+    if (!btn) return;
+    const input = btn.parentElement.parentElement.querySelector('input[type="file"]');
+    if (!input || input.disabled) return;
+    if (btn.dataset.photoSrc === 'camera') input.setAttribute('capture', 'environment');
+    else input.removeAttribute('capture');
+    input.click();
+  });
+
+    // Theme Toggle
+    const THEME_KEY = 'MOD_Theme_Pref_v1';
+    const btnTheme = document.getElementById('btnThemeToggle');
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeIcon').innerHTML = theme === 'dark' ? '☾' : '☼';
+      document.getElementById('themeText').textContent = theme === 'dark' ? 'Gelap' : 'Terang';
+      try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    }
+    applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+    btnTheme.addEventListener('click', () => applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+
+    const $ = id => document.getElementById(id);
+    const pad = n => String(n).padStart(2, '0');
+    const nowTime = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    const today = new Date();
+    $('bfDate').value = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+    $('bfTime').value = nowTime();
+    if (!MOD_AUTH.has('breakfast')) { MOD_AUTH.toLogin('breakfast'); return; }
+    $('bfStaff').value = MOD_AUTH.get().userName;
+    $('bfStaff').readOnly = true;
+
+    $('bfPhoto').addEventListener('change', async () => {
+      const file = $('bfPhoto').files[0];
+      const data = file ? await compressImageFile(file) : '';
+      $('bfPreview').hidden = !data;
+      if (data) $('bfPreview').src = data;
+    });
+
+    $('bfForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const payload = { staff: $('bfStaff').value.trim(), date: $('bfDate').value, time: $('bfTime').value, guest: $('bfGuest').value.trim(), comment: $('bfComment').value.trim() };
+      if (!payload.staff || !payload.date || !payload.guest || !payload.comment) return alert('Lengkapi Nama, Date, Guest, dan Komentar.');
+      $('bfSubmit').disabled = true;
+      showLoader('Menyimpan Mingle Breakfast...');
+      try {
+        const file = $('bfPhoto').files[0];
+        payload.photoBase64 = file ? await compressImageFile(file) : '';
+        if (file && !payload.photoBase64) throw new Error('Foto tidak bisa dibaca. Gunakan JPG atau PNG.');
+        const res = await runGAS('submitMingleBreakfast', payload);
+        if (!res || !res.success) throw new Error((res && res.message) || 'Server tidak merespons.');
+        hideLoader();
+        alert(res.message);
+        ['bfGuest', 'bfComment', 'bfPhoto'].forEach(id => $(id).value = '');
+        $('bfPreview').hidden = true;
+        $('bfTime').value = nowTime();
+      } catch (err) {
+        alert('Gagal menyimpan: ' + err.message);
+      } finally {
+        hideLoader();
+        $('bfSubmit').disabled = false;
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

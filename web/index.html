@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOD Integrated Digital System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="/css/style.css" rel="stylesheet">
+  <script src="/js/config.js"></script>
+  <script src="/js/gas-bridge.js"></script>
+</head>
+<body>
+
+  <!-- Icon Interaktif Tema Gelap & Terang di Pojok Kanan Atas -->
+  <button type="button" class="theme-toggle-btn no-print" id="btnThemeToggle" title="Ganti Tema Gelap / Terang">
+    <span id="themeIcon">☼</span>
+    <span id="themeText">Terang</span>
+  </button>
+
+  <!-- Loading Overlay -->
+  <div id="globalLoader">
+    <div class="text-center p-4 rounded-4 bg-dark bg-opacity-75">
+      <div class="spinner-border text-light mb-2" role="status"></div>
+      <div class="fw-bold" id="loaderText">Memproses data...</div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       1. LOGIN PAGE (PILIH NAMA + FOTO PROFIL + PILIHAN TUJUAN MASUK)
+       ======================================================================== -->
+  <main class="cl-login08-demo" id="viewLogin">
+    <section class="cl-login08" aria-labelledby="cl-login08-title">
+      <div class="cl-login08__art">
+        <div class="cl-login08__clock-box">
+          <div class="cl-login08__clock-day" id="loginClockDay">Memuat hari...</div>
+          <div class="cl-login08__clock-time" id="loginClockTime">00:00:00</div>
+          <div class="cl-login08__clock-shift" id="loginClockShift">Mendeteksi Shift...</div>
+        </div>
+
+        <svg class="cl-login08__scene" viewBox="0 0 360 380" width="360" height="380" aria-hidden="true">
+          <circle cx="292" cy="62" r="30" fill="#ffd23f"/>
+          <g stroke="#ffd23f" stroke-width="5" stroke-linecap="round"><path d="M292 14v-8M340 62h8M326 28l6-6M258 28l-6-6M326 96l6 6"/></g>
+          <path d="M40 90c10-14 34-14 42 0 14-4 26 6 22 20H30c-8-8-2-22 10-20Z" fill="#fff"/>
+          <ellipse cx="180" cy="352" rx="130" ry="14" fill="#f4a78b" opacity=".45"/>
+          <path d="M180 190C150 160 110 150 92 168c24 6 48 20 88 22Z" fill="#3fa36b"/>
+          <path d="M180 190c30-34 70-46 90-30-24 8-50 22-90 30Z" fill="#4fbf7f"/>
+          <path d="M180 196c-6-50 8-94 30-110 6 30-6 70-30 110Z" fill="#2f8a57"/>
+          <path d="M180 196c-10-40-36-70-62-76 4 30 30 58 62 76Z" fill="#57c98a"/>
+          <path d="M180 196V230" stroke="#2f8a57" stroke-width="6" stroke-linecap="round"/>
+          <path d="M104 226h152l-18 118a14 14 0 0 1-14 12h-88a14 14 0 0 1-14-12Z" fill="#ff7a59"/>
+          <rect x="96" y="214" width="168" height="30" rx="12" fill="#ff5f3d"/>
+          <g class="cl-login08__eyes-open">
+            <circle cx="152" cy="282" r="9" fill="#2b1d16"/><circle cx="208" cy="282" r="9" fill="#2b1d16"/>
+            <circle cx="155" cy="279" r="3" fill="#fff"/><circle cx="211" cy="279" r="3" fill="#fff"/>
+          </g>
+          <g class="cl-login08__eyes-shut" fill="none" stroke="#2b1d16" stroke-width="5" stroke-linecap="round">
+            <path d="M142 284c6 6 14 6 20 0M198 284c6 6 14 6 20 0"/>
+          </g>
+          <circle cx="136" cy="304" r="9" fill="#ffb3a1"/><circle cx="224" cy="304" r="9" fill="#ffb3a1"/>
+          <path d="M168 306c6 8 18 8 24 0" fill="none" stroke="#2b1d16" stroke-width="5" stroke-linecap="round"/>
+          <g transform="translate(4 256)">
+            <path d="M20 30h54l-6 56H26Z" fill="#6c8cff"/>
+            <path d="M74 44l36-26 6 6-34 32" fill="#6c8cff"/>
+            <path d="M28 30c0-16 38-16 38 0" fill="none" stroke="#4a68e0" stroke-width="6"/>
+            <circle cx="118" cy="16" r="3" fill="#8fd3ff"/><circle cx="126" cy="26" r="3" fill="#8fd3ff"/>
+          </g>
+          <g fill="#ff5f8f"><path d="M320 200l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/><path d="M60 180l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/></g>
+        </svg>
+        <p class="cl-login08__tag">Manager On Duty • Operational Portal</p>
+      </div>
+
+      <div class="cl-login08__panel">
+        <div data-view>
+          <div class="cl-login08__avatar" data-avatar hidden><img alt="Foto Profil MOD" data-avatar-img></div>
+          <p class="cl-login08__brand" style="align-items:flex-start"><span class="cl-login08__dot" style="margin-top:7px;flex:0 0 auto"></span>
+            <span>ASTON Gresik Hotel &amp; Conference Center<br><span style="font-size:15px;color:var(--cl-login08-muted)">Digital System Report</span></span></p>
+          <h1 class="cl-login08__title" id="cl-login08-title">Selamat Bertugas</h1>
+          <p class="cl-login08__sub" id="loginSubtitle">Pilih nama, shift bertugas, PIN, dan halaman tujuan Anda.</p>
+
+          <form class="cl-login08__form" data-form novalidate>
+            <div class="cl-login08__field">
+              <label class="cl-login08__label" for="cl-login08-mode">Jenis Tugas</label>
+              <select class="cl-login08__input cl-login08__select" id="cl-login08-mode" name="mode">
+                <option value="mod">MOD</option>
+              </select>
+            </div>
+
+            <div class="cl-login08__field" data-field>
+              <label class="cl-login08__label" for="cl-login08-user">Nama</label>
+              <select class="cl-login08__input cl-login08__select" id="cl-login08-user" name="user" required>
+                <option value="">Pilih nama Anda…</option>
+              </select>
+              <p class="cl-login08__error" data-error></p>
+            </div>
+
+            <div id="modOnlyFields">
+            <div class="cl-login08__field" data-field>
+              <label class="cl-login08__label" for="cl-login08-shift">Shift Bertugas</label>
+              <select class="cl-login08__input cl-login08__select" id="cl-login08-shift" name="shift" required>
+                <option value="Shift Pagi (07.00 - 16.00)">Shift Pagi (07.00 - 16.00)</option>
+                <option value="Shift Siang (14.00 - 23.00)">Shift Siang (14.00 - 23.00)</option>
+                <option value="Shift Petang (18.00 - 23.00)">Shift Petang (18.00 - 23.00)</option>
+              </select>
+              <p class="cl-login08__error" data-error></p>
+            </div>
+
+            </div>
+
+            <div class="cl-login08__field" data-field>
+              <label class="cl-login08__label" for="cl-login08-pw">PIN (6 digit)</label>
+              <div class="cl-login08__pw">
+                <input class="cl-login08__input" id="cl-login08-pw" name="password" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" required placeholder="••••••">
+                <button class="cl-login08__eye" type="button" aria-label="Tampilkan PIN" aria-pressed="false" data-pw-toggle>👁</button>
+              </div>
+              <p class="cl-login08__error" data-error></p>
+            </div>
+
+            <div id="modOnlyDest">
+            <div class="cl-login08__field">
+              <label class="cl-login08__label">Pilih Halaman Tujuan</label>
+              <div class="dest-choice-grid">
+                <label class="dest-choice-label">
+                  <input type="radio" class="dest-choice-input" name="loginTarget" value="workspace" checked>
+                  <div class="dest-choice-card">
+                    <span class="dest-choice-title">📋 Operasional MOD</span>
+                    <span class="dest-choice-desc">Area, Room & Summary</span>
+                  </div>
+                </label>
+                <label class="dest-choice-label">
+                  <input type="radio" class="dest-choice-input" name="loginTarget" value="admin">
+                  <div class="dest-choice-card">
+                    <span class="dest-choice-title">📊 Dashboard Admin</span>
+                    <span class="dest-choice-desc">Follow-Up, PIC & Foto User</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            </div>
+
+            <div class="cl-login08__row">
+              <label class="cl-login08__check"><input type="checkbox" name="remember" checked><span>Ingat sesi saya</span></label>
+              <a class="cl-login08__link" href="#" data-forgot>Lupa PIN?</a>
+            </div>
+
+            <button class="cl-login08__submit" type="submit" id="btnLoginSubmit">Masuk Sekarang →</button>
+            <div class="text-center small fw-bold mt-2">Nama belum ada? <button type="button" class="btn btn-link btn-sm fw-bold p-0 align-baseline" id="btnRegister">Daftar</button></div>
+          </form>
+
+          <div id="loginMenu" hidden>
+            <p class="fw-bold mb-2">Halo, <span id="menuName"></span>. Pilih tugas:</p>
+            <div class="d-grid gap-2" id="menuList"></div>
+            <button type="button" class="btn btn-outline-danger fw-bold w-100 rounded-pill mt-3" id="btnMenuLogout">Keluar</button>
+          </div>
+
+          <div class="mt-3 text-center">
+            <a class="btn btn-link btn-sm text-decoration-none fw-bold" id="btnDirectFollowUpPortal" href="/followup">
+              🔧 Buka Halaman Follow-Up Temuan (PIC Departemen)
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <dialog class="cl-login08__dlg" id="dlgRegister">
+        <form class="cl-login08__dlg-form" id="registerForm" novalidate>
+          <div class="cl-login08__dlg-head"><h2>Daftar Akun</h2><button class="cl-login08__x" type="button" data-close-dlg>×</button></div>
+          <div class="cl-login08__dlg-body">
+            <div id="regStep1">
+              <div class="cl-login08__field"><label class="cl-login08__label" for="regName">Nama</label><input class="cl-login08__input" id="regName" type="text" maxlength="60"></div>
+              <div class="cl-login08__field"><label class="cl-login08__label" for="regDept">Departemen</label><input class="cl-login08__input" id="regDept" type="text" maxlength="60" placeholder="Misal: Banquet"></div>
+              <div class="cl-login08__field"><label class="cl-login08__label" for="regEmail">Email</label><input class="cl-login08__input" id="regEmail" type="email" maxlength="120"></div>
+              <div class="cl-login08__field"><label class="cl-login08__label" for="regPin">PIN (6 digit)</label><input class="cl-login08__input" id="regPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+              <div class="cl-login08__field"><label class="cl-login08__label" for="regPin2">Ulangi PIN</label><input class="cl-login08__input" id="regPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+            </div>
+            <div id="regStep2" hidden>
+              <div class="cl-login08__field"><label class="cl-login08__label" for="regCode">Kode verifikasi dari email</label><input class="cl-login08__input" id="regCode" type="text" inputmode="numeric" maxlength="6"></div>
+            </div>
+            <p class="cl-login08__msg" id="regMsg"></p>
+          </div>
+          <div class="cl-login08__dlg-foot"><button class="cl-login08__btn" type="button" data-close-dlg>Tutup</button><button class="cl-login08__btn cl-login08__btn--primary" type="submit" id="regSubmit">Kirim Kode</button></div>
+        </form>
+      </dialog>
+
+      <dialog class="cl-login08__dlg" id="dlgPin">
+        <form class="cl-login08__dlg-form" id="pinForm" novalidate>
+          <div class="cl-login08__dlg-head"><h2>Buat PIN Baru</h2></div>
+          <div class="cl-login08__dlg-body">
+            <p class="cl-login08__sub" style="font-size:14px">PIN Anda wajib diganti sebelum melanjutkan.</p>
+            <div class="cl-login08__field"><label class="cl-login08__label" for="newPin">PIN baru (6 digit)</label><input class="cl-login08__input" id="newPin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+            <div class="cl-login08__field"><label class="cl-login08__label" for="newPin2">Ulangi PIN baru</label><input class="cl-login08__input" id="newPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></div>
+            <p class="cl-login08__msg is-error" id="pinMsg"></p>
+          </div>
+          <div class="cl-login08__dlg-foot"><button class="cl-login08__btn cl-login08__btn--primary" type="submit">Simpan PIN</button></div>
+        </form>
+      </dialog>
+
+      <!-- Dialog Forgot PIN -->
+      <dialog class="cl-login08__dlg" data-dlg-forgot>
+        <form class="cl-login08__dlg-form" data-forgot-form novalidate>
+          <div class="cl-login08__dlg-head">
+            <h2>Reset PIN MOD</h2>
+            <button class="cl-login08__x" type="button" data-close>×</button>
+          </div>
+          <div class="cl-login08__dlg-body">
+            <p class="cl-login08__sub" style="font-size:14px;">Pilih nama dan masukkan email terdaftar untuk menerima PIN sementara.</p>
+            <div class="cl-login08__field">
+              <label class="cl-login08__label" for="cl-login08-f-user">Nama</label>
+              <select class="cl-login08__input cl-login08__select" id="cl-login08-f-user" name="fuser"><option value="">Pilih nama…</option></select>
+            </div>
+            <div class="cl-login08__field">
+              <label class="cl-login08__label" for="cl-login08-f-email">Email Terdaftar</label>
+              <input class="cl-login08__input" id="cl-login08-f-email" name="femail" type="email" placeholder="nama@hotel.com">
+            </div>
+            <p class="cl-login08__msg" data-forgot-msg></p>
+          </div>
+          <div class="cl-login08__dlg-foot">
+            <button class="cl-login08__btn" type="button" data-close>Batal</button>
+            <button class="cl-login08__btn cl-login08__btn--primary" type="submit">Kirim PIN Sementara</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       2. WORKSPACE OPERASIONAL MOD (FULL-WIDTH MOBILE NAV)
+       ======================================================================== -->
+  <div id="viewWorkspace" hidden>
+    <header class="top-app-navbar sticky-top no-print">
+      <div class="app-nav-inner">
+        <div class="app-nav-top-row">
+          <div class="app-nav-meta">
+            <span class="badge bg-success rounded-pill px-2 py-1 fw-bold" id="navActiveUserBadge">MOD: -</span>
+            <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle rounded-pill px-2 py-1 fw-bold" id="navActiveShiftBadge">Shift: -</span>
+            <span class="small text-muted d-none d-xl-inline fw-bold" id="navLiveClock"></span>
+          </div>
+
+          <div class="app-nav-actions">
+            <a class="btn btn-outline-primary btn-sm fw-bold rounded-pill px-2 px-md-3" id="btnGoAdminPage" href="/admin">📊 Admin</a>
+            <button class="btn btn-outline-danger btn-sm fw-bold rounded-pill px-2 px-md-3" id="btnLogout">Keluar</button>
+          </div>
+        </div>
+
+        <div class="app-nav-menu-wrap">
+          <ul class="nav nav-pills main-module-tabs" id="mainModuleTabs" role="tablist">
+            <li class="nav-item"><button class="nav-link active" id="tabBtn-area" data-bs-toggle="pill" data-bs-target="#modPane-area" type="button">🏢 Area Checklist</button></li>
+            <li class="nav-item"><button class="nav-link" id="tabBtn-room" data-bs-toggle="pill" data-bs-target="#modPane-room" type="button">🛏 Room Checklist</button></li>
+            <li class="nav-item"><button class="nav-link" id="tabBtn-summary" data-bs-toggle="pill" data-bs-target="#modPane-summary" type="button">📋 MOD Summary</button></li>
+            <li class="nav-item"><a class="nav-link" id="linkNavFollowUp" href="/followup">🔧 Follow-Up <span class="badge bg-danger ms-1" id="badgeOpenTickets">0</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <div class="tab-content" id="mainModuleContent">
+
+      <!-- TAB 1: AREA CHECKLIST -->
+      <div class="tab-pane fade show active" id="modPane-area" role="tabpanel">
+        <div class="container py-3">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h3 class="mb-0">MOD Area Inspection</h3>
+            <button class="btn btn-outline-secondary btn-sm" id="btnSettings">⚙ Pengaturan Section</button>
+          </div>
+          <div class="card mb-3"><div class="card-body"><div class="row g-2">
+            <div class="col-sm-4"><label class="form-label">Tanggal</label><input type="date" class="form-control" id="inspectionDate"></div>
+            <div class="col-sm-4"><label class="form-label">Nama MOD</label><input type="text" class="form-control" id="modName" placeholder="Ketik nama..."></div>
+            <div class="col-sm-4"><label class="form-label">Shift</label>
+              <select class="form-select" id="areaShift">
+                <option value="Shift Pagi (07.00 - 16.00)">Shift Pagi (07.00 - 16.00)</option>
+                <option value="Shift Siang (14.00 - 23.00)">Shift Siang (14.00 - 23.00)</option>
+                <option value="Shift Petang (18.00 - 23.00)">Shift Petang (18.00 - 23.00)</option>
+              </select>
+            </div>
+          </div></div></div>
+          <div class="sticky-tabs"><ul class="nav nav-pills flex-nowrap overflow-auto px-1" id="secTabs" role="tablist"></ul></div>
+          <div class="tab-content mt-3" id="secContent"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: ROOM CHECKLIST -->
+      <div class="tab-pane fade" id="modPane-room" role="tabpanel">
+        <div class="container py-3">
+          <h3 class="mb-3 text-center">MOD Room Inspection</h3>
+          <div class="card mb-3"><div class="card-body"><div class="row g-2">
+            <div class="col-sm-4"><label class="form-label">Tanggal</label><input type="date" class="form-control" id="roomInspectionDate"></div>
+            <div class="col-sm-4"><label class="form-label">Nama MOD</label><input type="text" class="form-control" id="roomModName" placeholder="Ketik nama..."></div>
+            <div class="col-sm-4"><label class="form-label">Shift</label>
+              <select class="form-select" id="roomShift">
+                <option value="Shift Pagi (07.00 - 16.00)">Shift Pagi (07.00 - 16.00)</option>
+                <option value="Shift Siang (14.00 - 23.00)">Shift Siang (14.00 - 23.00)</option>
+                <option value="Shift Petang (18.00 - 23.00)">Shift Petang (18.00 - 23.00)</option>
+              </select>
+            </div>
+          </div></div></div>
+          <div class="sticky-tabs"><ul class="nav nav-pills flex-nowrap overflow-auto px-1" id="roomTabs" role="tablist"></ul></div>
+          <div class="tab-content mt-3" id="roomTabsContent"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: MOD SUMMARY REPORT -->
+      <div class="tab-pane fade" id="modPane-summary" role="tabpanel">
+        <div class="container py-3" style="max-width:820px">
+          <h3 class="text-center mb-0 fs-4">MANAGER ON DUTY (MOD) SUMMARY REPORT</h3>
+          <p class="text-center text-muted small mb-3">Laporan Harian Manager On Duty</p>
+
+          <div class="card sec-card">
+            <div class="sec-head h-info">GUEST EXPERIENCE</div>
+            <div class="card-body"><div class="row g-2">
+              <div class="col-sm-4"><label class="form-label">MOD In charge</label><input type="text" class="form-control" id="sumModName" placeholder="Nama MOD"></div>
+              <div class="col-sm-4"><label class="form-label">Date</label><input type="date" class="form-control" id="reportDate"></div>
+              <div class="col-sm-4"><label class="form-label">Shift</label>
+                <select class="form-select" id="sumShift">
+                  <option value="Shift Pagi (07.00 - 16.00)">Shift Pagi (07.00 - 16.00)</option>
+                  <option value="Shift Siang (14.00 - 23.00)">Shift Siang (14.00 - 23.00)</option>
+                  <option value="Shift Petang (18.00 - 23.00)">Shift Petang (18.00 - 23.00)</option>
+                </select>
+              </div>
+            </div></div>
+          </div>
+
+          <div class="card sec-card">
+            <div class="sec-head h-infosec">INFORMATION</div>
+            <div class="card-body"><div class="row g-2">
+              <div class="col-sm-6"><label class="form-label">In House Room</label><input type="text" class="form-control" data-info="inHouse" placeholder="misal: 120 Kamar"></div>
+              <div class="col-sm-6"><label class="form-label">Occupancy – Today's Actual</label><input type="text" class="form-control" data-info="occupancy" placeholder="misal: 78%"></div>
+              <div class="col-sm-6"><label class="form-label">EA Rooms (Expected Arrival)</label><input type="text" class="form-control" data-info="ea" placeholder="misal: 2 Kamar, 3 Kamar"></div>
+              <div class="col-sm-6"><label class="form-label">VIP Arrivals</label><input type="text" class="form-control" data-info="vipArrivals" placeholder="misal: - Menteri PUPR, - Kapori, - Bupati"></div>
+              <div class="col-sm-6"><label class="form-label">Groups In-House</label><input type="text" class="form-control" data-info="groups" placeholder="misal: - PT. Saipem, - Kementrian Pertahanan"></div>
+              <div class="col-12"><label class="form-label">MICE Events – Tomorrow</label><textarea class="form-control" rows="3" data-info="mice" placeholder="misal:
+- PLN | Giriloka 1 | 120 pax
+- PUPR | Lontar 4 | 20 pax"></textarea></div>
+              <div class="col-12"><label class="form-label">Outlet Activities / Events (If Any)</label><textarea class="form-control" rows="3" data-info="outlet" placeholder="misal:
+- Live Music Manggar
+- Mewarnai"></textarea></div>
+              <div class="col-12"><label class="form-label">Mangaan Awan Reservations – Tomorrow</label><textarea class="form-control" rows="2" data-info="mangaan" placeholder="misal: 100 pax"></textarea></div>
+            </div></div>
+          </div>
+
+          <div class="card sec-card">
+            <div class="sec-head h-welcome"><span>MINGLE GUEST</span><button class="btn btn-sm btn-light no-print" data-add="welcome">+ Tambah</button></div>
+            <div class="card-body" id="list-welcome"></div>
+          </div>
+
+          <div class="card sec-card">
+            <div class="sec-head h-vip"><span>VIP GUEST (if any)</span><button class="btn btn-sm btn-light no-print" data-add="vip">+ Tambah</button></div>
+            <div class="card-body" id="list-vip"></div>
+          </div>
+
+          <div class="card sec-card">
+            <div class="sec-head h-incident"><span>INCIDENT COMMENT REPORT</span><button class="btn btn-sm btn-light no-print" data-add="incident">+ Tambah</button></div>
+            <div class="card-body" id="list-incident"></div>
+          </div>
+
+          <div class="sticky-bar no-print">
+            <div class="d-flex flex-wrap gap-2 align-items-center px-2">
+              <span id="status" class="text-muted flex-grow-1"></span>
+              <button class="btn btn-outline-danger btn-sm" id="btnReset">Reset</button>
+              <button class="btn btn-outline-secondary btn-sm" id="btnPrint">Print / PDF</button>
+              <button class="btn btn-success btn-sm fw-bold" id="btnSubmitSummaryCloud">☁ Submit Final ke Sheets</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN SECTION AREA CHECKLIST -->
+  <div class="modal fade" id="settingsModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title">Pengaturan Section & Isi Checklist</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <div id="settingsBody"></div>
+          <div class="input-group mt-3">
+            <input type="text" class="form-control" id="newSectionName" placeholder="Nama section baru (misal: L3)">
+            <button class="btn btn-success" id="btnAddSection">+ Tambah Section</button>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-between">
+          <button class="btn btn-outline-danger btn-sm" id="btnDefault">Kembalikan ke Default</button>
+          <div><button class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+          <button class="btn btn-primary" id="btnApply">Simpan & Terapkan</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
